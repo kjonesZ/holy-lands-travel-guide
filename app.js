@@ -1,10 +1,10 @@
 const places = [
-  {id:"thessalonica", name:"Thessalonica", country:"Greece", icon:"Θ", region:"MACEDONIA · GREECE", x:405, y:151, color:"#d8e8dd", story:"Paul and Silas teach in the city; some believe, and a new church begins.", passage:"Acts 17:1–9", letter:"1 Thessalonians 1:1–10", prompt:"What did the people in Thessalonica do when they heard the message?", mapQuery:"Thessaloniki Greece"},
-  {id:"berea", name:"Berea", country:"Greece", icon:"Β", region:"MACEDONIA · GREECE", x:382, y:177, color:"#e9dfc8", story:"The Bereans listen carefully and examine the Scriptures each day.", passage:"Acts 17:10–15", prompt:"What made the Bereans’ way of listening special?", mapQuery:"Berea Greece"},
-  {id:"philippi", name:"Philippi", country:"Greece", icon:"Φ", region:"MACEDONIA · GREECE", x:431, y:166, color:"#d9e5ed", story:"Paul and Silas meet Lydia, are jailed, and share the good news with a jailer.", passage:"Acts 16:11–40", prompt:"Who did Paul meet, and what happened in the jail?", mapQuery:"Philippi Greece"},
-  {id:"athens", name:"Athens", country:"Greece", icon:"Α", region:"ATTICA · GREECE", x:390, y:219, color:"#e9d9d1", story:"Paul speaks about the one true God at the Areopagus.", passage:"Acts 17:16–34", prompt:"How did Paul connect his message with what people already knew?", mapQuery:"Athens Greece"},
-  {id:"rome", name:"Rome", country:"Italy", icon:"R", region:"ITALY", x:225, y:155, color:"#eddfc8", story:"After a storm and shipwreck, Paul arrives in Rome and teaches while under guard.", passage:"Acts 27:1–28:31", prompt:"What happened on Paul’s voyage, and how did he keep teaching?", mapQuery:"Rome Italy"},
-  {id:"jerusalem", name:"Jerusalem", country:"Judea", icon:"✦", region:"JUDEA", x:544, y:264, color:"#e8d8c8", story:"Jesus’ followers gather, and the good news is shared at Pentecost.", passage:"Acts 1:4–12; 2:1–41", prompt:"What happened at Pentecost, and how did the crowd respond?", mapQuery:"Jerusalem"}
+  {id:"thessalonica", name:"Thessalonica", country:"Greece", icon:"Θ", region:"MACEDONIA · GREECE", latitude:40.6401, longitude:22.9444, color:"#d8e8dd", story:"Paul and Silas teach in the city; some believe, and a new church begins.", passage:"Acts 17:1–9", letter:"1 Thessalonians 1:1–10", prompt:"What did the people in Thessalonica do when they heard the message?", mapQuery:"Thessaloniki Greece"},
+  {id:"berea", name:"Berea", country:"Greece", icon:"Β", region:"MACEDONIA · GREECE", latitude:40.5244, longitude:22.2026, color:"#e9dfc8", story:"The Bereans listen carefully and examine the Scriptures each day.", passage:"Acts 17:10–15", prompt:"What made the Bereans’ way of listening special?", mapQuery:"Berea Greece"},
+  {id:"philippi", name:"Philippi", country:"Greece", icon:"Φ", region:"MACEDONIA · GREECE", latitude:41.0143, longitude:24.2864, color:"#d9e5ed", story:"Paul and Silas meet Lydia, are jailed, and share the good news with a jailer.", passage:"Acts 16:11–40", prompt:"Who did Paul meet, and what happened in the jail?", mapQuery:"Philippi Greece"},
+  {id:"athens", name:"Athens", country:"Greece", icon:"Α", region:"ATTICA · GREECE", latitude:37.9838, longitude:23.7275, color:"#e9d9d1", story:"Paul speaks about the one true God at the Areopagus.", passage:"Acts 17:16–34", prompt:"How did Paul connect his message with what people already knew?", mapQuery:"Athens Greece"},
+  {id:"rome", name:"Rome", country:"Italy", icon:"R", region:"ITALY", latitude:41.9028, longitude:12.4964, color:"#eddfc8", story:"After a storm and shipwreck, Paul arrives in Rome and teaches while under guard.", passage:"Acts 27:1–28:31", prompt:"What happened on Paul’s voyage, and how did he keep teaching?", mapQuery:"Rome Italy"},
+  {id:"jerusalem", name:"Jerusalem", country:"Judea", icon:"✦", region:"JUDEA", latitude:31.7683, longitude:35.2137, color:"#e8d8c8", story:"Jesus’ followers gather, and the good news is shared at Pentecost.", passage:"Acts 1:4–12; 2:1–41", prompt:"What happened at Pentecost, and how did the crowd respond?", mapQuery:"Jerusalem"}
 ];
 
 const storageKey = "waynesville-holy-lands-travel-guide-v1";
@@ -72,23 +72,37 @@ function togglePlace(id,checked){
   if(!checked){state.selected=state.selected.filter(x=>x!==id);state.order=state.order.filter(x=>x!==id)}
   renderItinerary();saveState();
 }
+let mapInstance;
+let routeLine;
+function initMap(){
+  mapInstance=L.map("interactive-map",{scrollWheelZoom:false}).setView([38.8,23.7],5);
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a>'}).addTo(mapInstance);
+  routeLine=L.polyline([],{color:"#e76f51",weight:3,dashArray:"5 8",opacity:.9}).addTo(mapInstance);
+  mapInstance.fitBounds(L.latLngBounds(places.map(p=>[p.latitude,p.longitude])).pad(.14));
+}
 function renderMap(ids){
-  const lines=document.querySelector("#map-route-lines"),stops=document.querySelector("#map-stops");lines.replaceChildren();stops.replaceChildren();
-  const ns="http://www.w3.org/2000/svg";const points=ids.map(id=>places.find(p=>p.id===id)).filter(Boolean);
-  if(points.length>1){const path=document.createElementNS(ns,"polyline");path.setAttribute("points",points.map(p=>`${p.x},${p.y}`).join(" "));path.setAttribute("class","route-path");lines.append(path)}
-  for(const [i,p] of points.entries()){
-    const group=document.createElementNS(ns,"g");group.setAttribute("aria-label",`${p.name}, stop ${i+1}`);
-    const circle=document.createElementNS(ns,"circle");circle.setAttribute("cx",p.x);circle.setAttribute("cy",p.y);circle.setAttribute("r","12");circle.setAttribute("class",`route-node ${i===0?"start":""}`);
-    const number=document.createElementNS(ns,"text");number.setAttribute("x",p.x);number.setAttribute("y",p.y);number.setAttribute("class","route-place-number");number.textContent=String(i+1);
-    const label=document.createElementNS(ns,"text");label.setAttribute("x",p.x+15);label.setAttribute("y",p.y-13);label.setAttribute("class","route-place-label");label.textContent=p.name;
-    group.append(circle,number,label);stops.append(group);
+  if(!mapInstance)return;
+  const chosen=ids.map(id=>places.find(p=>p.id===id)).filter(Boolean);
+  routeLine.setLatLngs(chosen.map(p=>[p.latitude,p.longitude]));
+  document.querySelectorAll(".student-map-marker").forEach(marker=>marker.remove());
+  for(const place of places){
+    const n=ids.indexOf(place.id), selected=n!==-1;
+    const icon=L.divIcon({className:"student-map-marker",html:`<span class="map-marker${selected?" is-selected":""}" aria-label="${place.name}${selected?", stop "+(n+1):""}">${selected?n+1:"•"}</span>`,iconSize:[30,38],iconAnchor:[15,34]});
+    const marker=L.marker([place.latitude,place.longitude],{icon,title:place.name}).addTo(mapInstance);
+    marker.bindTooltip(place.name,{direction:"top",offset:[0,-27]});
+    const popup=document.createElement("div");popup.className="map-popup";
+    const h=document.createElement("strong");h.textContent=place.name;
+    const region=document.createElement("span");region.textContent=place.region;
+    const read=document.createElement("span");read.textContent="Read: "+place.passage;
+    const button=document.createElement("button");button.type="button";button.className="map-popup-button";button.textContent=selected?"Remove this stop":"Add this stop";
+    button.addEventListener("click",()=>togglePlace(place.id,!state.selected.includes(place.id)));
+    popup.append(h,region,read,button);marker.bindPopup(popup);
   }
 }
-
 grid.addEventListener("change",event=>{const input=event.target.closest("[data-place]");if(input)togglePlace(input.dataset.place,input.checked)});
 grid.addEventListener("input",event=>{const input=event.target.closest("[data-note]");if(!input)return;state.notes[input.dataset.note]=input.value;saveState()});
 document.querySelectorAll('input[name="tripType"]').forEach(input=>{input.checked=input.value===state.tripType;input.addEventListener("change",()=>{state.tripType=input.value;document.querySelector("#route-type-label").textContent=input.value==="cruise"?"CRUISE PLAN":"LAND JOURNEY";saveState()})});
 titleInput.addEventListener("input",()=>{state.title=titleInput.value.slice(0,60);document.querySelector("#route-title").textContent=state.title.trim()||"OUR CLASS JOURNEY";saveState()});
 document.querySelector("#print-plan").addEventListener("click",()=>{if(!state.selected.length){empty.focus?.();return}window.print()});
 document.querySelector("#clear-plan").addEventListener("click",()=>{state=structuredClone(defaultState);renderPlaces();renderItinerary();document.querySelector('input[name="tripType"][value="cruise"]').checked=true;document.querySelector("#route-type-label").textContent="CRUISE PLAN";saveState("A fresh trip plan is ready")});
-renderPlaces();renderItinerary();document.querySelector("#route-type-label").textContent=state.tripType==="cruise"?"CRUISE PLAN":"LAND JOURNEY";saveState();
+initMap();renderPlaces();renderItinerary();document.querySelector("#route-type-label").textContent=state.tripType==="cruise"?"CRUISE PLAN":"LAND JOURNEY";saveState();
