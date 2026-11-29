@@ -29,3 +29,6 @@
   .print-story{margin:.25rem 0 .45rem}
   .print-student-text{white-space:pre-wrap;overflow-wrap:anywhere;margin:.2rem 0 0}
 }
+
+
+@media print{.destinations-section{display:none!important}}
