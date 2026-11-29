@@ -16,3 +16,16 @@
 .map-art:before,.map-art:after{display:none}.map-art{background:radial-gradient(ellipse at center,#1d5665 0,#153f52 60%,transparent 72%)}
 .journey-board{position:relative;z-index:1;width:min(370px,78%);min-height:330px;padding:2rem 2.3rem;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;border:1px solid rgba(231,184,92,.55);border-radius:48% 48% 8px 8px;background:linear-gradient(150deg,rgba(248,241,218,.12),rgba(23,74,87,.72));box-shadow:0 20px 45px rgba(0,0,0,.14);transform:rotate(2deg)}.journey-board-kicker{font-size:.63rem;letter-spacing:.19em;color:#a8cdca;font-weight:700}.journey-board-star{position:absolute;right:2rem;top:1.3rem;color:#efc66d;font-size:2rem}.journey-board strong{font:600 2.8rem/1.1 var(--serif);color:#fff4d7;margin:1.25rem 0}.journey-board-rule{height:1px;width:100%;background:rgba(231,184,92,.55)}.journey-board-cities{font-size:.87rem;line-height:1.8;color:#d4e6e1;margin:.7rem 0}.journey-board-caption{font-size:.72rem;color:#9ec7c5;letter-spacing:.04em}
 .route-map-wrap{padding:0;min-height:390px;overflow:hidden}.interactive-map{width:100%;height:390px;background:#dfe9e5}.student-map-marker{background:transparent;border:0}.map-marker{display:grid;place-items:center;width:30px;height:30px;border:2px solid white;border-radius:50%;background:#e76f51;color:white;font:700 13px var(--sans);box-shadow:0 2px 7px #173e4a66}.map-marker.is-selected{background:#d6a743;color:#173e4a}.leaflet-tooltip{font:700 12px var(--sans);color:#143b4a}.map-popup{display:flex;flex-direction:column;gap:.35rem;min-width:175px;color:#273d44;font:400 12px/1.4 var(--sans)}.map-popup strong{font:600 16px var(--serif);color:#143b4a}.map-popup span:first-of-type{font-size:10px;letter-spacing:.08em;color:#60747a}.map-popup-button{align-self:flex-start;margin-top:.35rem;border:0;border-radius:3px;background:#143b4a;color:white;padding:.45rem .65rem;font:700 11px var(--sans);cursor:pointer}.map-popup-button:hover{background:#235c6b}.route-legend{gap:.75rem}.route-legend span{font-size:.7rem}@media(max-width:700px){.journey-board{min-height:270px;width:min(330px,82%);padding:1.6rem 1.8rem}.journey-board strong{font-size:2.3rem}.interactive-map{height:330px}.route-map-wrap{min-height:330px}}
+
+
+.print-plan{display:none}
+@media print{
+  #print-plan-content{display:block!important;margin-top:1.25rem;color:#222}
+  .print-plan h2{font:600 1.55rem/1.2 var(--serif);color:#143b4a;margin:0 0 .2rem}
+  .print-plan-meta{font-size:.82rem;color:#555;margin:.15rem 0 .7rem}
+  .print-stop{border-top:1px solid #bbb;padding:.65rem 0}
+  .print-stop h3{font:600 1.15rem/1.25 var(--serif);color:#143b4a;margin:0 0 .2rem}
+  .print-reading{font-weight:700;font-size:.82rem;margin:.2rem 0}
+  .print-story{margin:.25rem 0 .45rem}
+  .print-student-text{white-space:pre-wrap;overflow-wrap:anywhere;margin:.2rem 0 0}
+}
