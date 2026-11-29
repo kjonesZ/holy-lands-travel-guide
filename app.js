@@ -19,7 +19,11 @@ const grid = document.querySelector("#destination-grid");
 const list = document.querySelector("#itinerary-list");
 const empty = document.querySelector("#empty-itinerary");
 const titleInput = document.querySelector("#trip-title");
-
+const printPlan = document.createElement("section");
+printPlan.id = "print-plan-content";
+printPlan.className = "print-plan";
+printPlan.setAttribute("aria-label", "Printable trip plan");
+document.querySelector(".planner-section").append(printPlan);
 function loadState(){
   try{
     const saved=JSON.parse(localStorage.getItem(storageKey));
@@ -111,3 +115,38 @@ titleInput.addEventListener("input",()=>{state.title=titleInput.value.slice(0,60
 document.querySelector("#print-plan").addEventListener("click",()=>{if(!state.selected.length){empty.focus?.();return}window.print()});
 document.querySelector("#clear-plan").addEventListener("click",()=>{state=structuredClone(defaultState);renderPlaces();renderItinerary();document.querySelector('input[name="tripType"][value="cruise"]').checked=true;document.querySelector("#route-type-label").textContent="CRUISE PLAN";saveState("A fresh trip plan is ready")});
 initMap();renderPlaces();renderItinerary();document.querySelector("#route-type-label").textContent=state.tripType==="cruise"?"CRUISE PLAN":"LAND JOURNEY";saveState();
+
+
+function renderPrintPlan(){
+  printPlan.replaceChildren();
+  const selectedOrder=state.order.filter(id=>state.selected.includes(id));
+  const heading=document.createElement("h2");
+  heading.textContent=state.title.trim()||"Our class journey";
+  printPlan.append(heading);
+  const meta=document.createElement("p");
+  meta.className="print-plan-meta";
+  meta.textContent=`${state.tripType==="cruise"?"Cruise plan":"Land journey"} · ${selectedOrder.length} ${selectedOrder.length===1?"stop":"stops"}`;
+  printPlan.append(meta);
+  selectedOrder.forEach((id,index)=>{
+    const place=places.find(item=>item.id===id);
+    if(!place)return;
+    const article=document.createElement("article");
+    article.className="print-stop";
+    const name=document.createElement("h3");
+    name.textContent=`${index+1}. ${place.name}`;
+    const reading=document.createElement("p");
+    reading.className="print-reading";
+    reading.textContent=`Bible reading: ${place.passage}${place.letter?` · Related letter: ${place.letter}`:""}`;
+    const story=document.createElement("p");
+    story.className="print-story";
+    story.textContent=place.story;
+    const notesHeading=document.createElement("strong");
+    notesHeading.textContent="Student tour-guide notes";
+    const notes=document.createElement("p");
+    notes.className="print-student-text";
+    notes.textContent=String(state.notes[place.id]||"").trim()||"No tour-guide notes entered for this stop.";
+    article.append(name,reading,story,notesHeading,notes);
+    printPlan.append(article);
+  });
+}
+document.querySelector("#print-plan").addEventListener("click",renderPrintPlan,true);
